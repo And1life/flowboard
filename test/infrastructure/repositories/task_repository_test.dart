@@ -31,17 +31,9 @@ void main() {
     test('returns all tasks', () {
       final repository = TaskRepository();
 
-      final task1 = Task(
-        id: 2,
-        title: 'Task 1',
-        description: 'Description 1',
-      );
+      final task1 = Task(id: 2, title: 'Task 1', description: 'Description 1');
 
-      final task2 = Task(
-        id: 3,
-        title: 'Task 2',
-        description: 'Description 2',
-      );
+      final task2 = Task(id: 3, title: 'Task 2', description: 'Description 2');
 
       repository.create(task1);
       repository.create(task2);
@@ -54,11 +46,7 @@ void main() {
     test('delete a task', () {
       final repository = TaskRepository();
 
-      final task = Task(
-        id: 4,
-        title: 'Task 4',
-        description: 'Description 4',
-      );
+      final task = Task(id: 4, title: 'Task 4', description: 'Description 4');
 
       repository.create(task);
 
@@ -72,11 +60,7 @@ void main() {
     test('does not expose internal task list', () {
       final repository = TaskRepository();
 
-      final task = Task(
-        id: 5,
-        title: 'Task 5',
-        description: 'Descroption 5',
-      );
+      final task = Task(id: 5, title: 'Task 5', description: 'Descroption 5');
 
       repository.create(task);
 

@@ -4,6 +4,7 @@ import 'package:test/test.dart';
 import 'package:flowboard/application/services/task_service.dart';
 import 'package:flowboard/domain/entities/task.dart';
 import 'package:flowboard/infrastructure/repositories/task_repository.dart';
+import 'package:flowboard/application/models/task_filter.dart';
 
 class FakeTaskRepository implements Repository<Task> {
   final List<Task> tasks = [];
@@ -15,7 +16,7 @@ class FakeTaskRepository implements Repository<Task> {
 
   @override
   Task? findById(int id) {
-    for(final task in tasks) {
+    for (final task in tasks) {
       if (task.id == id) {
         return task;
       }
@@ -57,11 +58,7 @@ void main() {
       final repository = TaskRepository();
       final service = TaskService(repository);
 
-      final task = Task(
-        id: 2,
-        title: '',
-        description: 'Empty title',
-      );
+      final task = Task(id: 2, title: '', description: 'Empty title');
 
       expect(
         () => service.createTask(task),
@@ -132,11 +129,7 @@ void main() {
       final repository = TaskRepository();
       final service = TaskService(repository);
 
-      final task = Task(
-        id: 6,
-        title: '      ',
-        description: 'Empty title',
-      );
+      final task = Task(id: 6, title: '      ', description: 'Empty title');
 
       expect(
         () => service.createTask(task),
@@ -176,6 +169,86 @@ void main() {
       service.createTask(task);
 
       expect(service.getTask(8), equals(task));
+    });
+
+    test('returns tasks filtered by status', () {
+      final repository = TaskRepository();
+      final service = TaskService(repository);
+
+      service.createTask(
+        Task(
+          id: 1,
+          title: 'Learn Dart',
+          description: '',
+          status: TaskStatus.todo,
+        ),
+      );
+
+      service.createTask(
+        Task(
+          id: 2,
+          title: 'Learn Flutter',
+          description: '',
+          status: TaskStatus.done,
+        ),
+      );
+
+      final result = service.getTasks(
+        filter: const TaskFilter(status: TaskStatus.done),
+      );
+
+      expect(result.map((task) => task.id), equals([2]));
+    });
+
+    test('returns tasks filtered by multiple criteria', () {
+      final repository = TaskRepository();
+      final service = TaskService(repository);
+
+      service.createTask(
+        Task(
+          id: 1,
+          title: 'Learn Dart',
+          description: '',
+          priority: TaskPriority.high,
+        ),
+      );
+
+      service.createTask(
+        Task(
+          id: 2,
+          title: 'Learn Flutter',
+          description: '',
+          priority: TaskPriority.high,
+        ),
+      );
+
+      service.createTask(
+        Task(
+          id: 3,
+          title: 'Learn Dart basics',
+          description: '',
+          priority: TaskPriority.low,
+        ),
+      );
+
+      final result = service.getTasks(
+        filter: const TaskFilter(priority: TaskPriority.high, query: 'dart'),
+      );
+
+      expect(result.map((task) => task.id), equals([1]));
+    });
+
+    test('returns empty list when no tasks match filter', () {
+      final repository = TaskRepository();
+      final service = TaskService(repository);
+
+      service.createTask(Task(id: 1, title: 'Learn Dart', description: ''));
+
+      final result = service.getTasks(
+        filter: const TaskFilter(query: 'Python'),
+      );
+
+      expect(result, isEmpty);
     });
   });
 }

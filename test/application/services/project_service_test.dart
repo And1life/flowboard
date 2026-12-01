@@ -28,11 +28,7 @@ void main() {
       final repository = ProjectRepository();
       final service = ProjectService(repository);
 
-      final project = Project(
-        id: 1,
-        name: '',
-        description: 'Invalid project',
-      );
+      final project = Project(id: 1, name: '', description: 'Invalid project');
 
       expect(
         () => service.createProject(project),
@@ -78,11 +74,13 @@ void main() {
 
       expect(
         () => service.addTaskToProject(999, task),
-        throwsA(isA<FlowboardException>().having(
-          (e) => e.message,
-          'message',
-          'Project not found',
-        )),
+        throwsA(
+          isA<FlowboardException>().having(
+            (e) => e.message,
+            'message',
+            'Project not found',
+          ),
+        ),
       );
     });
 
@@ -124,7 +122,7 @@ void main() {
 
     test('rejects removing non-existing task from project', () {
       final repository = ProjectRepository();
-      final  service = ProjectService(repository);
+      final service = ProjectService(repository);
 
       final project = Project(
         id: 1,
